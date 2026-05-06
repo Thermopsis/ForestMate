@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>林学实践平台后台</title>
+  <style>
+    :root { --ink:#13231b; --muted:#65726b; --line:#d8e2d7; --accent:#1d6b4c; --bg:#f5f8f4; --panel:#fff; --radius:8px; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif; }
+    main { width:min(1180px, calc(100% - 32px)); margin:24px auto 40px; display:grid; gap:16px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
+    h1,h2 { margin:0 0 10px; }
+    p { color:var(--muted); line-height:1.7; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    label { display:grid; gap:6px; font-weight:700; font-size:14px; }
+    input, select, textarea { width:100%; min-height:42px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius); font:inherit; }
+    textarea { min-height:220px; resize:vertical; line-height:1.6; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    button, .link-btn { min-height:42px; padding:10px 14px; border-radius:var(--radius); border:1px solid transparent; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+    .primary { background:var(--accent); color:#fff; }
+    .secondary { background:#eef5ef; color:var(--accent); border-color:#bfd3c4; }
+    .status { padding:12px 14px; border-radius:var(--radius); background:#f8fbf8; color:var(--muted); line-height:1.7; }
+    .mono { font-family:Consolas, Monaco, monospace; font-size:13px; }
+    @media (max-width: 860px) { .grid { grid-template-columns:1fr; } main { width:min(100% - 24px, 760px); } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>平台后台</h1>
+      <p>用于维护树种兜底样例库、病虫害提示库、课程问答知识库，以及问答模型开关。建议把管理员口令配置到 EdgeOne 环境变量 <span class="mono">ADMIN_TOKEN</span>，模型 Key 配置到 <span class="mono">SILICONFLOW_API_KEY</span>。</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid">
+        <label>管理员口令
+          <input id="adminToken" type="password" placeholder="输入 ADMIN_TOKEN">
+        </label>
+        <label>问答模式
+          <select id="qaMode">
+            <option value="knowledge_only">仅知识库回答</option>
+            <option value="knowledge_plus_model">知识库 + 免费模型 API</option>
+          </select>
+        </label>
+        <label>模型功能开关
+          <select id="qaModelEnabled">
+            <option value="false">关闭</option>
+            <option value="true">开启</option>
+          </select>
+        </label>
+        <label>模型名称
+          <input id="qaModelName" type="text" value="Qwen/Qwen2-7B-Instruct">
+        </label>
+        <label>模型每日限制
+          <input id="qaDailyLimit" type="number" value="60" min="1" max="500">
+        </label>
+        <label>导入知识库文件
+          <input id="importFile" type="file" accept=".json,.txt">
+        </label>
+      </div>
+      <div class="actions">
+        <button class="primary" id="loadData" type="button">读取后台数据</button>
+        <button class="primary" id="saveData" type="button">保存到后台</button>
+        <button class="secondary" id="applyTemplate" type="button">载入模板</button>
+        <a class="link-btn secondary" href="/templates/knowledge-base-template.json" target="_blank" rel="noopener">下载 JSON 模板</a>
+        <a class="link-btn secondary" href="/templates/knowledge-base-template.txt" target="_blank" rel="noopener">下载 TXT 模板</a>
+      </div>
+      <div class="status" id="statusBox">等待操作。</div>
+    </section>
+
+    <section class="panel">
+      <div class="grid">
+        <label>树种兜底样例库（speciesBank）
+          <textarea id="speciesBank"></textarea>
+        </label>
+        <label>病虫害提示库（pestBank）
+          <textarea id="pestBank"></textarea>
+        </label>
+      </div>
+      <label style="margin-top:14px;">课程问答知识库（qaBank）
+        <textarea id="qaBank" style="min-height:260px;"></textarea>
+      </label>
+    </section>
+  </main>
+
+  <script>
+    const templateData = {
+      version: 1,
+      config: {
+        qaMode: "knowledge_only",
+        qaModelEnabled: false,
+        qaModelName: "Qwen/Qwen2-7B-Instruct",
+        qaDailyLimit: 60
+      },
+      speciesBank: [
+        {
+          name: "油松",
+          latin: "Pinus tabuliformis",
+          family: "松科 松属",
+          keywords: ["松", "针叶", "球果"],
+          traits: ["针叶通常两针一束", "树皮灰褐色并纵裂"],
+          ecology: "耐寒、耐旱，适应山地阳坡。"
+        }
+      ],
+      pestBank: [
+        {
+          name: "白粉病",
+          keywords: ["白粉", "粉层", "白色"],
+          symptom: "叶面出现白色粉状霉层。",
+          advice: "加强通风透光，清除病叶，并记录发病范围。"
+        }
+      ],
+      qaBank: [
+        {
+          keys: ["单叶", "复叶"],
+          answer: "单叶只有一个叶片，复叶由多个小叶组成，现场可通过腋芽位置区分。"
+        }
+      ]
+    };
+
+    const ids = ["speciesBank", "pestBank", "qaBank"];
+    const statusBox = document.getElementById("statusBox");
+
+    function setStatus(text) { statusBox.textContent = text; }
+    function pretty(value) { return JSON.stringify(value, null, 2); }
+
+    function fillForm(data) {
+      document.getElementById("qaMode").value = data.config?.qaMode || "knowledge_only";
+      document.getElementById("qaModelEnabled").value = String(Boolean(data.config?.qaModelEnabled));
+      document.getElementById("qaModelName").value = data.config?.qaModelName || "Qwen/Qwen2-7B-Instruct";
+      document.getElementById("qaDailyLimit").value = Number(data.config?.qaDailyLimit || 60);
+      document.getElementById("speciesBank").value = pretty(data.speciesBank || []);
+      document.getElementById("pestBank").value = pretty(data.pestBank || []);
+      document.getElementById("qaBank").value = pretty(data.qaBank || []);
+    }
+
+    function collectForm() {
+      return {
+        version: 1,
+        config: {
+          qaMode: document.getElementById("qaMode").value,
+          qaModelEnabled: document.getElementById("qaModelEnabled").value === "true",
+          qaModelName: document.getElementById("qaModelName").value.trim() || "Qwen/Qwen2-7B-Instruct",
+          qaDailyLimit: Number(document.getElementById("qaDailyLimit").value) || 60
+        },
+        speciesBank: JSON.parse(document.getElementById("speciesBank").value || "[]"),
+        pestBank: JSON.parse(document.getElementById("pestBank").value || "[]"),
+        qaBank: JSON.parse(document.getElementById("qaBank").value || "[]")
+      };
+    }
+
+    async function withAuth(url, options = {}) {
+      const token = document.getElementById("adminToken").value.trim();
+      const headers = new Headers(options.headers || {});
+      headers.set("X-Admin-Token", token);
+      return fetch(url, { ...options, headers });
+    }
+
+    document.getElementById("applyTemplate").addEventListener("click", () => {
+      fillForm(templateData);
+      setStatus("已载入模板。");
+    });
+
+    document.getElementById("loadData").addEventListener("click", async () => {
+      setStatus("正在读取后台数据...");
+      const response = await withAuth("/api/admin/app-data");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setStatus(`读取失败：${data.error || response.status}`);
+        return;
+      }
+      fillForm({ ...templateData, ...data });
+      setStatus("后台数据已载入。");
+    });
+
+    document.getElementById("saveData").addEventListener("click", async () => {
+      try {
+        const payload = collectForm();
+        setStatus("正在保存到后台...");
+        const response = await withAuth("/api/admin/app-data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          setStatus(`保存失败：${data.error || response.status}`);
+          return;
+        }
+        setStatus(`保存成功，更新时间：${data.updatedAt}`);
+      } catch (error) {
+        setStatus(`保存失败：${error.message}`);
+      }
+    });
+
+    document.getElementById("importFile").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      try {
+        const data = JSON.parse(text);
+        fillForm({ ...templateData, ...data });
+        setStatus("文件已导入到表单。");
+      } catch (error) {
+        setStatus(`导入失败：${error.message}`);
+      }
+    });
+
+    fillForm(templateData);
+  </script>
+</body>
+</html>

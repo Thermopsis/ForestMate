@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "config": {
+    "qaMode": "knowledge_only",
+    "qaModelEnabled": false,
+    "qaModelName": "Qwen/Qwen2-7B-Instruct",
+    "qaDailyLimit": 60
+  },
+  "speciesBank": [
+    {
+      "name": "油松",
+      "latin": "Pinus tabuliformis",
+      "family": "松科 松属",
+      "keywords": ["松", "针叶", "球果"],
+      "traits": ["针叶通常两针一束", "树皮灰褐色并纵裂"],
+      "ecology": "耐寒、耐旱，适应山地阳坡。"
+    }
+  ],
+  "pestBank": [
+    {
+      "name": "白粉病",
+      "keywords": ["白粉", "粉层", "白色"],
+      "symptom": "叶面出现白色粉状霉层。",
+      "advice": "加强通风透光，清除病叶，并记录发病范围。"
+    }
+  ],
+  "qaBank": [
+    {
+      "keys": ["单叶", "复叶"],
+      "answer": "单叶只有一个叶片，复叶由多个小叶组成，现场可通过腋芽位置区分。"
+    }
+  ]
+}

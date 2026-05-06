@@ -1,0 +1,22 @@
+林学实践平台知识库模板
+
+一、系统配置
+qaMode=knowledge_only
+qaModelEnabled=false
+qaModelName=Qwen/Qwen2-7B-Instruct
+qaDailyLimit=60
+
+二、树种兜底样例库（speciesBank）
+字段：name | latin | family | keywords(用逗号分隔) | traits(用逗号分隔) | ecology
+示例：
+油松 | Pinus tabuliformis | 松科 松属 | 松,针叶,球果 | 针叶通常两针一束,树皮灰褐色并纵裂 | 耐寒、耐旱，适应山地阳坡。
+
+三、病虫害提示库（pestBank）
+字段：name | keywords(用逗号分隔) | symptom | advice
+示例：
+白粉病 | 白粉,粉层,白色 | 叶面出现白色粉状霉层。 | 加强通风透光，清除病叶，并记录发病范围。
+
+四、课程问答知识库（qaBank）
+字段：keys(用逗号分隔) | answer
+示例：
+单叶,复叶 | 单叶只有一个叶片，复叶由多个小叶组成，现场可通过腋芽位置区分。

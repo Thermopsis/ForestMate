@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>林学实践智能辅助学习平台</title>
+  <style>
+    :root {
+      --ink: #12221a;
+      --muted: #64726a;
+      --soft: #f4f7f2;
+      --panel: #fff;
+      --line: #d8e2d7;
+      --accent: #2c7a5a;
+      --accent-strong: #195d43;
+      --gold: #d09a35;
+      --sky: #327fa6;
+      --rose: #b65061;
+      --shadow: 0 18px 45px rgba(18, 34, 26, 0.12);
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #f6f8f5;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+    button, input, select, textarea { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    .field-header {
+      min-height: 240px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      align-items: end;
+      gap: 28px;
+      padding: 38px 40px 32px;
+      color: #fff;
+      background:
+        linear-gradient(100deg, rgba(9, 30, 21, 0.9), rgba(9, 30, 21, 0.68) 46%, rgba(9, 30, 21, 0.22)),
+        url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=80") center/cover;
+      overflow: hidden;
+    }
+    .brand-block { max-width: 760px; animation: riseIn 520ms ease both; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: var(--radius);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.09);
+    }
+    h1 { margin: 18px 0 12px; font-size: 40px; line-height: 1.16; font-weight: 800; }
+    .brand-block p { margin: 0; max-width: 680px; color: rgba(255, 255, 255, 0.86); font-size: 17px; line-height: 1.75; }
+    .task-strip {
+      align-self: stretch;
+      display: grid;
+      align-content: end;
+      gap: 12px;
+      padding-left: 28px;
+      border-left: 1px solid rgba(255, 255, 255, 0.32);
+      animation: riseIn 620ms 90ms ease both;
+    }
+    .task-strip span { color: rgba(255, 255, 255, 0.66); font-size: 13px; }
+    .task-strip strong { display: block; margin-top: 4px; color: #fff; font-size: 18px; line-height: 1.45; }
+    .workflow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .workflow b {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: var(--radius);
+      color: #11221a;
+      background: rgba(255, 255, 255, 0.86);
+      font-size: 13px;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 216px minmax(0, 1fr) 320px;
+      gap: 24px;
+      width: min(1440px, calc(100% - 48px));
+      margin: 24px auto 42px;
+      align-items: start;
+    }
+    .module-rail, .context-panel { position: sticky; top: 18px; }
+    .module-rail { display: grid; gap: 10px; }
+    .nav-button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.78);
+      text-align: left;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    .nav-button:hover { transform: translateY(-2px); border-color: rgba(44, 122, 90, 0.45); background: #fff; }
+    .nav-button.is-active { border-color: var(--accent); color: #fff; background: var(--accent-strong); box-shadow: 0 14px 30px rgba(25, 93, 67, 0.18); }
+    .nav-button i {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      color: var(--accent-strong);
+      background: #e7f0e8;
+      font-style: normal;
+      font-weight: 800;
+    }
+    .nav-button.is-active i { color: #143c2c; background: #fff; }
+    .nav-button span { display: block; font-size: 15px; font-weight: 800; }
+    .nav-button small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .nav-button.is-active small { color: rgba(255, 255, 255, 0.76); }
+    .workspace { min-width: 0; }
+    .module-view { display: none; animation: viewIn 280ms ease both; }
+    .module-view.is-active { display: block; }
+    .work-panel {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head h2 { margin: 0 0 8px; font-size: 25px; line-height: 1.28; }
+    .section-head p { margin: 0; max-width: 680px; color: var(--muted); line-height: 1.75; font-size: 15px; }
+    .status-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      color: var(--accent-strong);
+      background: #e8f2eb;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .two-column { display: grid; grid-template-columns: minmax(260px, 0.9fr) minmax(280px, 1.1fr); gap: 22px; margin-top: 22px; }
+    .stack { display: grid; gap: 16px; }
+    .upload-zone {
+      position: relative;
+      min-height: 260px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px dashed rgba(44, 122, 90, 0.52);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(44, 122, 90, 0.08), rgba(50, 127, 166, 0.1)), #f8fbf8;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+    .upload-zone:hover { transform: translateY(-2px); border-color: var(--accent-strong); }
+    .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-copy { max-width: 260px; padding: 22px; text-align: center; pointer-events: none; }
+    .upload-copy b { display: block; margin-bottom: 8px; font-size: 18px; }
+    .upload-copy span { color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .preview-image { width: 100%; height: 260px; object-fit: cover; }
+    .preview-image[hidden] { display: none; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field-grid .full { grid-column: 1 / -1; }
+    label { display: grid; gap: 7px; color: var(--ink); font-size: 14px; font-weight: 800; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #fbfdfb;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.65; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(44, 122, 90, 0.12); }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .primary-action, .ghost-action {
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-weight: 800;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+    .primary-action { color: #fff; background: var(--accent-strong); box-shadow: 0 12px 26px rgba(25, 93, 67, 0.2); }
+    .primary-action:hover, .ghost-action:hover { transform: translateY(-2px); }
+    .ghost-action { color: var(--accent-strong); border-color: rgba(44, 122, 90, 0.28); background: #eef5ef; }
+    .result-box {
+      margin-top: 22px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fbf8;
+    }
+    .result-box h3 { margin: 0 0 12px; font-size: 18px; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .result-item { padding: 14px; border-left: 4px solid var(--accent); border-radius: var(--radius); background: #fff; }
+    .result-item b { display: block; margin-bottom: 6px; color: var(--ink); }
+    .result-item span, .result-item li { color: var(--muted); line-height: 1.68; font-size: 14px; }
+    .result-item ul { margin: 0; padding-left: 18px; }
+    .record-list { display: grid; gap: 12px; margin-top: 18px; }
+    .record-card { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .record-card strong { font-size: 16px; }
+    .record-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 13px; }
+    .record-meta span { padding: 3px 8px; border-radius: var(--radius); background: #edf4ee; }
+    .metric-panel { margin-top: 22px; display: grid; gap: 15px; }
+    .metric-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 72px; gap: 12px; align-items: center; color: var(--muted); font-size: 14px; }
+    .track { height: 12px; overflow: hidden; border-radius: var(--radius); background: #e4ebe3; }
+    .track i { display: block; width: 0; height: 100%; border-radius: var(--radius); background: var(--accent); transition: width 360ms ease; }
+    .track i.sky { background: var(--sky); }
+    .track i.gold { background: var(--gold); }
+    .track i.rose { background: var(--rose); }
+    .qa-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .qa-chip { min-height: 34px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--accent-strong); background: #fff; font-size: 13px; font-weight: 800; }
+    .context-panel { display: grid; gap: 16px; }
+    .field-image { overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow); background: #dfe8dc; }
+    .field-image img { width: 100%; height: 210px; object-fit: cover; }
+    .context-block { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .context-block h3 { margin: 0 0 10px; font-size: 17px; }
+    .context-block p, .context-block li { color: var(--muted); line-height: 1.72; font-size: 14px; }
+    .context-block ul { margin: 0; padding-left: 18px; }
+    .mini-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .mini-stats div { padding: 12px; border-radius: var(--radius); background: #f3f7f2; }
+    .mini-stats b { display: block; color: var(--accent-strong); font-size: 22px; }
+    .empty-state { color: var(--muted); line-height: 1.7; }
+    .helper-note {
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fbf8;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .helper-note a { color: var(--accent-strong); font-weight: 800; }
+    .maintenance-list { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .maintenance-list li { padding: 12px; border-left: 4px solid var(--accent); border-radius: var(--radius); background: #fff; color: var(--muted); line-height: 1.7; }
+    .footer-note { width: min(1440px, calc(100% - 48px)); margin: 0 auto 32px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 1180px) {
+      .app-shell { grid-template-columns: 188px minmax(0, 1fr); }
+      .context-panel { grid-column: 1 / -1; position: static; grid-template-columns: 320px minmax(0, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .field-header { min-height: 0; grid-template-columns: 1fr; padding: 30px 20px 26px; }
+      h1 { font-size: 29px; }
+      .brand-block p { font-size: 15px; }
+      .task-strip { padding-left: 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.32); padding-top: 18px; }
+      .app-shell, .footer-note { width: min(100% - 28px, 720px); }
+      .app-shell { grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+      .module-rail { position: static; display: grid; grid-template-columns: repeat(5, minmax(116px, 1fr)); overflow-x: auto; padding-bottom: 4px; }
+      .nav-button { min-width: 116px; grid-template-columns: 1fr; }
+      .nav-button small { display: none; }
+      .work-panel { padding: 18px; }
+      .section-head, .two-column, .result-grid, .field-grid, .context-panel { grid-template-columns: 1fr; }
+      .section-head { display: grid; }
+      .context-panel { position: static; }
+      .field-image img { height: 180px; }
+    }
+    @media (max-width: 540px) {
+      .field-header { padding: 24px 16px; }
+      h1 { font-size: 25px; }
+      .section-head h2 { font-size: 21px; }
+      .metric-row { grid-template-columns: 72px minmax(0, 1fr) 60px; gap: 8px; }
+      .action-row { display: grid; }
+      .primary-action, .ghost-action { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="field-header">
+    <div class="brand-block">
+      <span class="eyebrow">林学实践教学</span>
+      <h1>轻量化智能辅助学习平台</h1>
+      <p>围绕树种识别、病虫害观察、实习记录、生态数据分析和课程问答，支持课前预习、课中实践与课后拓展。</p>
+    </div>
+    <div class="task-strip" aria-label="当前教学任务">
+      <div>
+        <span>课程名称</span>
+        <strong>树木学与森林保护综合实习</strong>
+      </div>
+      <div>
+        <span>当前任务</span>
+        <strong>完成样地内 3 种树木识别、1 条病虫害记录和 1 组生态因子分析。</strong>
+      </div>
+      <div class="workflow" aria-label="操作流程">
+        <b>拍照</b><b>识别</b><b>记录</b><b>分析</b><b>反馈</b>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <nav class="module-rail" aria-label="功能导航">
+      <button class="nav-button is-active" type="button" data-target="species"><i>树</i><span>树种识别<small>科属与识别特征</small></span></button>
+      <button class="nav-button" type="button" data-target="pest"><i>病</i><span>病虫害识别<small>症状与防治建议</small></span></button>
+      <button class="nav-button" type="button" data-target="record"><i>记</i><span>实习记录<small>规范化观察条目</small></span></button>
+      <button class="nav-button" type="button" data-target="ecology"><i>测</i><span>生态数据分析<small>环境因子反馈</small></span></button>
+      <button class="nav-button" type="button" data-target="qa"><i>问</i><span>课程问答<small>术语与任务提示</small></span></button>
+    </nav>
+
+    <section class="workspace" aria-live="polite">
+      <article class="module-view is-active" id="species">
+        <div class="work-panel">
+          <div class="section-head">
+            <div>
+              <h2>树种智能识别</h2>
+              <p>上传植物照片，调用 Pl@ntNet 免费植物识别 API，返回候选物种、科属信息、学名和置信度。</p>
+            </div>
+            <span class="status-pill">Pl@ntNet 免费 API</span>
+          </div>
+          <div class="two-column">
+            <div class="upload-zone">
+              <input id="treePhoto" type="file" accept="image/*" aria-label="上传植物照片">
+              <img class="preview-image" id="treePreview" alt="植物照片预览" hidden>
+              <div class="upload-copy" id="treeUploadCopy">
+                <b>上传植物照片</b>
+                <span>适合叶片、树皮、花果或整株照片。清晰主体、纯净背景和多角度照片会提升识别质量。</span>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="helper-note">
+                请访问
+                <a href="https://my.plantnet.org/" target="_blank" rel="noopener">Pl@ntNet 开发者平台</a>
+                注册免费账号，复制 API Key 后填入此处；Key 只保存在当前手机或电脑浏览器。
+              </div>
+              <div class="field-grid">
+                <label>Pl@ntNet API Key<input id="plantnetKey" type="password" placeholder="填写 my.plantnet.org 免费 Key"></label>
+                <label>观察部位<select id="treePart"><option value="leaf">叶片</option><option value="bark">树皮</option><option value="flower">花</option><option value="fruit">果实</option><option value="auto">整株/不确定</option></select></label>
+                <label>生境类型<select id="treeHabitat"><option>校园绿地</option><option>山地针阔混交林</option><option>城市道路绿化</option><option>湿地边缘</option><option>苗圃样地</option></select></label>
+                <label class="full">现场线索<textarea id="treeClue" placeholder="例如：针叶两针一束，树皮灰褐色；或叶片扇形、叶脉二叉状。"></textarea></label>
+              </div>
+              <div class="action-row">
+                <button class="primary-action" id="identifyTree" type="button">调用 Pl@ntNet 识别</button>
+                <button class="ghost-action" data-target="record" type="button">转入实习记录</button>
+              </div>
+            </div>
+          </div>
+          <div class="result-box" id="treeResult">
+            <h3>识别结果</h3>
+            <p class="empty-state">首次使用需在 Pl@ntNet 申请免费 API Key。上传图片后会返回候选物种列表，建议结合现场特征和教师复核确认。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="module-view" id="pest">
+        <div class="work-panel">
+          <div class="section-head">
+            <div>
+              <h2>病虫害结构化记录</h2>
+              <p>记录受害部位、危害程度和症状关键词，生成课程层面的观察提示和防治建议，最终诊断由教师复核。</p>
+            </div>
+            <span class="status-pill">记录与知识提示</span>
+          </div>
+          <div class="two-column">
+            <div class="upload-zone">
+              <input id="pestPhoto" type="file" accept="image/*" aria-label="上传受害部位图片">
+              <img class="preview-image" id="pestPreview" alt="病虫害图片预览" hidden>
+              <div class="upload-copy" id="pestUploadCopy">
+                <b>上传现场照片</b>
+                <span>照片仅用于课堂记录留存，本模块不做自动病害识别。</span>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="field-grid">
+                <label>受害部位<select id="pestPart"><option>叶片</option><option>枝干</option><option>根部</option><option>嫩梢</option><option>果实</option></select></label>
+                <label>危害程度<select id="pestLevel"><option>轻度</option><option>中度</option><option>重度</option></select></label>
+                <label class="full">症状描述<textarea id="pestClue" placeholder="例如：叶面白色粉层；或叶片出现褐色圆斑并逐渐扩大。"></textarea></label>
+              </div>
+              <div class="action-row">
+                <button class="primary-action" id="identifyPest" type="button">生成记录提示</button>
+                <button class="ghost-action" data-target="record" type="button">转入实习记录</button>
+              </div>
+            </div>
+          </div>
+          <div class="result-box" id="pestResult">
+            <h3>记录提示</h3>
+            <p class="empty-state">补充症状后，系统会根据课程知识库返回观察要点、可能方向和教师复核建议。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="module-view" id="record">
+        <div class="work-panel">
+          <div class="section-head">
+            <div>
+              <h2>实习记录</h2>
+              <p>在线填写时间、地点、树种、生境特征、观测现象和图片信息，形成规范化数字记录。</p>
+            </div>
+            <span class="status-pill">本地保存</span>
+          </div>
+          <form class="stack" id="recordForm">
+            <div class="field-grid" style="margin-top: 22px;">
+              <label>实习时间<input id="recordDate" name="date" type="date" required></label>
+              <label>实习地点<input id="recordPlace" name="place" type="text" placeholder="例如：校园东坡样地" required></label>
+              <label>树种名称<input id="recordSpecies" name="species" type="text" placeholder="例如：油松" required></label>
+              <label>生境特征<input id="recordHabitat" name="habitat" type="text" placeholder="例如：阳坡、土壤偏干"></label>
+              <label class="full">观测现象<textarea id="recordObservation" name="observation" placeholder="记录叶片、枝干、花果、病虫害或群落环境等观察现象。"></textarea></label>
+            </div>
+            <div class="action-row">
+              <button class="primary-action" type="submit">保存实习记录</button>
+              <button class="ghost-action" id="exportRecords" type="button">导出 TXT</button>
+              <button class="ghost-action" id="clearRecords" type="button">清空记录</button>
+            </div>
+          </form>
+          <div class="result-box">
+            <h3>已保存记录</h3>
+            <div class="record-list" id="recordList"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="module-view" id="ecology">
+        <div class="work-panel">
+          <div class="section-head">
+            <div>
+              <h2>生态环境数据分析</h2>
+              <p>录入温度、湿度、光照、土壤含水量等基础数据，查看简单图表和环境因子反馈。</p>
+            </div>
+            <span class="status-pill">基础图表</span>
+          </div>
+          <div class="two-column">
+            <div class="stack">
+              <div class="field-grid">
+                <label>温度（℃）<input id="temp" type="number" value="24" min="-10" max="45"></label>
+                <label>湿度（%）<input id="humidity" type="number" value="62" min="0" max="100"></label>
+                <label>光照（lux）<input id="light" type="number" value="18000" min="0" max="80000"></label>
+                <label>土壤含水量（%）<input id="soil" type="number" value="28" min="0" max="100"></label>
+              </div>
+              <div class="action-row">
+                <button class="primary-action" id="analyzeEcology" type="button">生成分析结果</button>
+                <button class="ghost-action" data-target="qa" type="button">查看因子解释</button>
+              </div>
+            </div>
+            <div class="metric-panel" aria-label="生态数据图表">
+              <div class="metric-row"><span>温度</span><div class="track"><i id="tempBar"></i></div><b id="tempLabel">24℃</b></div>
+              <div class="metric-row"><span>湿度</span><div class="track"><i class="sky" id="humidityBar"></i></div><b id="humidityLabel">62%</b></div>
+              <div class="metric-row"><span>光照</span><div class="track"><i class="gold" id="lightBar"></i></div><b id="lightLabel">18000</b></div>
+              <div class="metric-row"><span>土壤水分</span><div class="track"><i class="rose" id="soilBar"></i></div><b id="soilLabel">28%</b></div>
+            </div>
+          </div>
+          <div class="result-box" id="ecologyResult">
+            <h3>分析结果</h3>
+            <p class="empty-state">录入数据后，将生成环境因子与植物生长关系的文字提示。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="module-view" id="qa">
+        <div class="work-panel">
+          <div class="section-head">
+            <div>
+              <h2>课程知识问答</h2>
+              <p>围绕课程资料库提供术语解释、识别要点提示和实习任务说明，辅助现场查阅与课后巩固。</p>
+            </div>
+            <span class="status-pill">内置知识条目</span>
+          </div>
+          <div class="stack" style="margin-top: 22px;">
+            <label>输入问题<textarea id="questionInput" placeholder="例如：如何区分单叶和复叶？病虫害记录需要写哪些内容？"></textarea></label>
+            <div class="qa-list" aria-label="快捷问题">
+              <button class="qa-chip" type="button">如何区分单叶和复叶？</button>
+              <button class="qa-chip" type="button">树种识别记录要写什么？</button>
+              <button class="qa-chip" type="button">病虫害记录需要哪些要素？</button>
+              <button class="qa-chip" type="button">土壤含水量如何影响植物生长？</button>
+            </div>
+            <div class="action-row">
+              <button class="primary-action" id="askQuestion" type="button">查询课程知识</button>
+            </div>
+          </div>
+          <div class="result-box" id="qaResult">
+            <h3>回答</h3>
+            <p class="empty-state">输入关键词或点击快捷问题，系统会返回课程层面的辅助说明。</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <aside class="context-panel" aria-label="实习上下文">
+      <figure class="field-image">
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80" alt="林地实习场景">
+      </figure>
+      <section class="context-block">
+        <h3>现场记录提示</h3>
+        <ul>
+          <li>先拍摄整体，再补拍叶片、树皮或受害部位。</li>
+          <li>识别结果仅作课堂辅助，最终结论需结合检索表和教师确认。</li>
+          <li>每条记录尽量包含时间、地点、生境、观察对象和现象描述。</li>
+        </ul>
+      </section>
+      <section class="context-block">
+        <h3>本地进度</h3>
+        <p>记录保存在当前浏览器中，适合课堂原型演示与学生临时整理。</p>
+        <div class="mini-stats">
+          <div><b id="savedCount">0</b><span>记录条目</span></div>
+          <div><b id="todayCount">0</b><span>今日新增</span></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <p class="footer-note">当前版本支持后台知识库加载、Pl@ntNet 免费 API 树种识别、病虫害结构化记录和课程问答。教师维护可通过独立后台页面完成。</p>
+  <script>
+    const state = {
+      lastTree: null,
+      lastPest: null,
+      records: JSON.parse(localStorage.getItem("forestryPracticeRecords") || "[]")
+    };
+
+    let speciesBank = [
+      {
+        name: "油松",
+        latin: "Pinus tabuliformis",
+        family: "松科 松属",
+        keywords: ["松", "pinus", "针叶", "两针", "球果", "灰褐"],
+        traits: ["针叶通常两针一束", "树皮灰褐色并纵裂", "球果卵形，鳞盾明显"],
+        ecology: "耐寒、耐旱，适应山地阳坡和较干燥立地，是北方常见造林与园林树种。"
+      },
+      {
+        name: "银杏",
+        latin: "Ginkgo biloba",
+        family: "银杏科 银杏属",
+        keywords: ["银杏", "ginkgo", "扇形", "二叉", "黄叶"],
+        traits: ["叶片扇形", "叶脉二叉状分枝", "秋季叶色金黄"],
+        ecology: "喜光，抗污染能力较强，常用于校园、道路和公园绿化。"
+      },
+      {
+        name: "栓皮栎",
+        latin: "Quercus variabilis",
+        family: "壳斗科 栎属",
+        keywords: ["栎", "quercus", "锯齿", "坚果", "壳斗", "栓皮"],
+        traits: ["叶缘具刺芒状锯齿", "树皮木栓层发达", "果实为坚果，基部有壳斗"],
+        ecology: "耐干旱和贫瘠，常见于暖温带落叶阔叶林，是群落调查中的重要树种。"
+      },
+      {
+        name: "五角枫",
+        latin: "Acer pictum subsp. mono",
+        family: "无患子科 槭属",
+        keywords: ["槭", "枫", "acer", "掌状", "裂叶", "翅果"],
+        traits: ["叶片掌状分裂", "对生叶序明显", "双翅果成熟后呈夹角展开"],
+        ecology: "喜光且稍耐阴，秋季叶色变化明显，常用于园林观赏和群落识别教学。"
+      }
+    ];
+
+    let pestBank = [
+      {
+        name: "白粉病",
+        keywords: ["白粉", "粉层", "白色", "霉", "powder"],
+        symptom: "叶面出现白色粉状霉层，严重时叶片皱缩、发黄，影响光合作用。",
+        advice: "加强通风透光，清除病叶；课堂示范中可记录发病部位、面积比例和环境湿度。"
+      },
+      {
+        name: "叶斑病",
+        keywords: ["斑", "褐色", "圆斑", "病斑", "spot"],
+        symptom: "叶片出现褐色或灰褐色斑点，病斑可扩大并形成不规则坏死区域。",
+        advice: "记录病斑形状、颜色、边缘和分布；后续结合显微观察或教师确认。"
+      },
+      {
+        name: "蚜虫危害",
+        keywords: ["蚜", "卷叶", "蜜露", "嫩梢", "aphid"],
+        symptom: "嫩梢或叶背聚集小型刺吸式害虫，可导致卷叶、发黄并伴随蜜露。",
+        advice: "观察虫体密度和天敌情况；轻度危害可进行人工清除或生物防治讨论。"
+      },
+      {
+        name: "天牛蛀干危害",
+        keywords: ["蛀孔", "木屑", "枝干", "天牛", "borer"],
+        symptom: "枝干出现蛀孔、虫粪或木屑，严重时枝条枯萎或树势下降。",
+        advice: "记录蛀孔位置、数量和树体长势；教学中重点说明检疫和综合防控思路。"
+      }
+    ];
+
+    let qaBank = [
+      { keys: ["单叶", "复叶"], answer: "单叶只有一个叶片，叶柄基部通常有腋芽；复叶由多个小叶组成，小叶柄基部一般没有腋芽。现场判断时可看腋芽位置、叶轴和小叶排列方式。" },
+      { keys: ["树种", "识别", "记录"], answer: "树种识别记录建议包含树种候选名、科属、叶形、叶序、树皮、花果、枝条特征、生境位置和判断依据。不能确定时可写“候选种 + 待复核”。" },
+      { keys: ["病虫害", "记录", "要素"], answer: "病虫害记录需要写清受害树种、受害部位、症状描述、危害程度、发生范围、现场照片和初步判断。课堂报告中应区分“观察事实”和“诊断推测”。" },
+      { keys: ["土壤", "含水量", "植物"], answer: "土壤含水量影响根系吸水、气体交换和养分运输。过低会造成水分胁迫，过高会降低根区通气性；分析时要结合树种耐旱耐湿特性。" },
+      { keys: ["样方", "样地"], answer: "样地用于限定调查区域，样方是样地内具体测量单元。林学实习中应记录样方面积、位置、生境条件和调查对象，保证数据可复核。" }
+    ];
+
+    function formatLocalDate(date = new Date()) {
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    let appConfig = {
+      qaMode: "knowledge_only",
+      qaModelEnabled: false,
+      qaModelName: "Qwen/Qwen2-7B-Instruct",
+      qaDailyLimit: 60
+    };
+
+    const todayString = formatLocalDate();
+    document.getElementById("recordDate").value = todayString;
+    const savedPlantnetKey = localStorage.getItem("plantnetApiKey") || "";
+    document.getElementById("plantnetKey").value = savedPlantnetKey;
+
+    async function loadRemoteAppData() {
+      try {
+        const response = await fetch("/api/public/app-data");
+        if (!response.ok) return;
+        const data = await response.json();
+        appConfig = { ...appConfig, ...(data.config || {}) };
+        if (Array.isArray(data.speciesBank) && data.speciesBank.length) speciesBank = data.speciesBank;
+        if (Array.isArray(data.pestBank) && data.pestBank.length) pestBank = data.pestBank;
+        if (Array.isArray(data.qaBank) && data.qaBank.length) qaBank = data.qaBank;
+      } catch {
+        // fall back to built-in banks for offline/demo use
+      }
+    }
+
+    function switchModule(targetId) {
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.target === targetId);
+      });
+      document.querySelectorAll(".module-view").forEach((view) => {
+        view.classList.toggle("is-active", view.id === targetId);
+      });
+    }
+
+    document.querySelectorAll("[data-target]").forEach((button) => {
+      button.addEventListener("click", () => switchModule(button.dataset.target));
+    });
+
+    function setupPreview(inputId, previewId, copyId) {
+      const input = document.getElementById(inputId);
+      const preview = document.getElementById(previewId);
+      const copy = document.getElementById(copyId);
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+          input.dataset.imageData = reader.result;
+          preview.src = reader.result;
+          preview.hidden = false;
+          copy.hidden = true;
+        });
+        reader.readAsDataURL(file);
+      });
+    }
+
+    setupPreview("treePhoto", "treePreview", "treeUploadCopy");
+    setupPreview("pestPhoto", "pestPreview", "pestUploadCopy");
+
+    function scoreBank(bank, text) {
+      const normalized = text.toLowerCase();
+      const scored = bank.map((item) => {
+        const score = item.keywords.reduce((sum, key) => normalized.includes(key.toLowerCase()) ? sum + 1 : sum, 0);
+        return { item, score };
+      }).sort((a, b) => b.score - a.score);
+      return scored[0].score > 0 ? scored[0].item : bank[Math.floor(Math.random() * bank.length)];
+    }
+
+    function formatConfidence(score) {
+      if (typeof score !== "number") return "未提供";
+      return `${Math.round(score * 100)}%`;
+    }
+
+    function normalizePlantNetSpecies(result) {
+      const species = result.species || {};
+      const genus = species.genus || {};
+      const family = species.family || {};
+      const commonNames = species.commonNames || [];
+      return {
+        name: commonNames[0] || species.scientificNameWithoutAuthor || species.scientificName || "未命名候选物种",
+        latin: species.scientificNameWithoutAuthor || species.scientificName || "学名待确认",
+        family: `${family.scientificNameWithoutAuthor || family.scientificName || "科名待确认"} ${genus.scientificNameWithoutAuthor || genus.scientificName || ""}`.trim(),
+        score: result.score || 0
+      };
+    }
+
+    function renderPlantNetResult(results) {
+      const best = results[0];
+      const bestName = best ? best.name : "未获得候选结果";
+      document.getElementById("treeResult").innerHTML = `
+        <h3>Pl@ntNet 识别结果</h3>
+        <div class="result-grid">
+          ${results.map((item, index) => `
+            <div class="result-item">
+              <b>${index + 1}. ${escapeHtml(item.name)}</b>
+              <span>学名：${escapeHtml(item.latin)}<br>科属：${escapeHtml(item.family)}<br>置信度：${formatConfidence(item.score)}${item.traits && item.traits.length ? `<br>主要识别特征：${escapeHtml(item.traits.join("；"))}` : ""}</span>
+            </div>
+          `).join("")}
+        </div>
+        <p class="empty-state">识别结果为候选列表，建议结合叶形、叶序、树皮、花果和生境继续复核。已将最高候选“${escapeHtml(bestName)}”填入实习记录。</p>
+      `;
+    }
+
+    function renderTreeResult(item, source = "课程样例库", score) {
+      document.getElementById("treeResult").innerHTML = `
+        <h3>识别结果</h3>
+        <div class="result-grid">
+          <div class="result-item"><b>候选树种</b><span>${item.name}（${item.latin}）</span></div>
+          <div class="result-item"><b>科属信息</b><span>${item.family}</span></div>
+          <div class="result-item"><b>主要识别特征</b><ul>${item.traits.map((trait) => `<li>${trait}</li>`).join("")}</ul></div>
+          <div class="result-item"><b>生态习性</b><span>${item.ecology}</span></div>
+          <div class="result-item"><b>识别来源</b><span>${source}</span></div>
+          <div class="result-item"><b>模型置信度</b><span>${formatConfidence(score)}</span></div>
+        </div>
+      `;
+    }
+
+    function renderTreeError(message) {
+      document.getElementById("treeResult").innerHTML = `
+        <h3>识别结果</h3>
+        <p class="empty-state">${escapeHtml(message)}</p>
+      `;
+    }
+
+    function renderPestResult(item) {
+      document.getElementById("pestResult").innerHTML = `
+        <h3>记录提示</h3>
+        <div class="result-grid">
+          <div class="result-item"><b>可能观察方向</b><span>${item.name}</span></div>
+          <div class="result-item"><b>需要补充的症状</b><span>${item.symptom}</span></div>
+          <div class="result-item"><b>课程提示</b><span>${item.advice}</span></div>
+          <div class="result-item"><b>危害程度</b><span>${document.getElementById("pestLevel").value}</span></div>
+          <div class="result-item"><b>复核要求</b><span>请拍摄近景和整体照片，记录受害株比例、部位和环境条件，最终类型由教师或实验室观察确认。</span></div>
+        </div>
+      `;
+    }
+
+    function buildApiCandidates(pathWithQuery) {
+      const candidates = new Set();
+      candidates.add(pathWithQuery);
+      candidates.add(`.${pathWithQuery}`);
+      candidates.add(pathWithQuery.replace("/api/", "/node-functions/api/"));
+      candidates.add(`.${pathWithQuery.replace("/api/", "/node-functions/api/")}`);
+      return [...candidates];
+    }
+
+    async function fetchPlantIdentify(pathWithQuery, options) {
+      if (window.location.protocol === "file:") {
+        throw new Error("当前页面不能通过 file:// 直接调用识别接口。请先启动本地服务，再通过 http://127.0.0.1:3000 访问页面。");
+      }
+
+      const candidates = buildApiCandidates(pathWithQuery);
+      let lastError = null;
+
+      for (const url of candidates) {
+        try {
+          const response = await fetch(url, options);
+          if (response.status === 404 || response.status === 405) {
+            lastError = new Error(`接口未挂载：${url}`);
+            continue;
+          }
+          return response;
+        } catch (error) {
+          lastError = new Error(`识别接口请求失败：${url}；${error.message}`);
+        }
+      }
+
+      throw lastError || new Error("植物识别接口不可用。请确认后端代理已启动。");
+    }
+
+    document.getElementById("identifyTree").addEventListener("click", async () => {
+      const apiKey = document.getElementById("plantnetKey").value.trim();
+      const file = document.getElementById("treePhoto").files[0];
+      if (!apiKey) {
+        renderTreeError("请先填写有效的 Pl@ntNet API Key，然后再上传图片进行识别。");
+        return;
+      }
+      if (!file) {
+        renderTreeError("请先上传植物照片。树种识别结果只根据外部识别接口返回内容展示。");
+        return;
+      }
+      localStorage.setItem("plantnetApiKey", apiKey);
+      const organ = document.getElementById("treePart").value;
+      const formData = new FormData();
+      formData.append("images", file);
+      if (organ !== "auto") formData.append("organs", organ);
+
+      document.getElementById("treeResult").innerHTML = `<h3>识别结果</h3><p class="empty-state">正在提交 Pl@ntNet 识别请求，请稍候。</p>`;
+      try {
+        const params = new URLSearchParams({
+          lang: "zh",
+          "include-related-images": "false",
+          "nb-results": "5"
+        });
+        const response = await fetchPlantIdentify(`/api/identify-plant?${params.toString()}`, {
+          method: "POST",
+          headers: { "X-PlantNet-Key": apiKey },
+          body: formData
+        });
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          if (response.status === 429) {
+            throw new Error(`今日全站识别次数已达 ${errorData.limit || 180} 次，请明天再试`);
+          }
+          throw new Error(errorData.error || `Pl@ntNet 返回 ${response.status}`);
+        }
+        const data = await response.json();
+        const results = (data.results || []).slice(0, 5).map(normalizePlantNetSpecies);
+        if (!results.length) {
+          throw new Error("外部识别接口未返回候选物种，请更换更清晰的植物照片后重试。");
+        }
+        const best = results[0];
+        state.lastTree = { name: best.name, family: best.family, latin: best.latin };
+        document.getElementById("recordSpecies").value = best.name;
+        document.getElementById("recordHabitat").value = document.getElementById("treeHabitat").value;
+        renderPlantNetResult(results);
+      } catch (error) {
+        state.lastTree = null;
+        document.getElementById("recordHabitat").value = document.getElementById("treeHabitat").value;
+        renderTreeError(`Pl@ntNet 识别失败：${error.message}`);
+      }
+    });
+
+    document.getElementById("identifyPest").addEventListener("click", () => {
+      const fileName = document.getElementById("pestPhoto").files[0]?.name || "";
+      const text = `${fileName} ${document.getElementById("pestPart").value} ${document.getElementById("pestClue").value}`;
+      const item = scoreBank(pestBank, text);
+      state.lastPest = item;
+      document.getElementById("recordObservation").value = `病虫害结构化记录：${document.getElementById("pestPart").value}，${document.getElementById("pestLevel").value}。可能观察方向：${item.name}。${item.symptom}`;
+      renderPestResult(item);
+    });
+
+    function saveRecords() {
+      localStorage.setItem("forestryPracticeRecords", JSON.stringify(state.records));
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const list = document.getElementById("recordList");
+      document.getElementById("savedCount").textContent = state.records.length;
+      document.getElementById("todayCount").textContent = state.records.filter((record) => record.date === todayString).length;
+      if (!state.records.length) {
+        list.innerHTML = `<p class="empty-state">暂无记录。保存后会在这里生成条目。</p>`;
+        return;
+      }
+      list.innerHTML = state.records.map((record) => `
+        <article class="record-card">
+          <strong>${escapeHtml(record.species)}</strong>
+          <div class="record-meta">
+            <span>${escapeHtml(record.date)}</span><span>${escapeHtml(record.place)}</span><span>${escapeHtml(record.habitat || "生境待补充")}</span>
+          </div>
+          <p class="empty-state">${escapeHtml(record.observation || "未填写观测现象。")}</p>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("recordForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const record = {
+        id: Date.now(),
+        date: document.getElementById("recordDate").value,
+        place: document.getElementById("recordPlace").value.trim(),
+        species: document.getElementById("recordSpecies").value.trim(),
+        habitat: document.getElementById("recordHabitat").value.trim(),
+        observation: document.getElementById("recordObservation").value.trim()
+      };
+      state.records.unshift(record);
+      saveRecords();
+      event.target.reset();
+      document.getElementById("recordDate").value = todayString;
+    });
+
+    document.getElementById("exportRecords").addEventListener("click", () => {
+      const text = state.records.map((record, index) => [
+        `记录 ${index + 1}`,
+        `时间：${record.date}`,
+        `地点：${record.place}`,
+        `树种：${record.species}`,
+        `生境：${record.habitat || "未填写"}`,
+        `观测：${record.observation || "未填写"}`,
+        ""
+      ].join("\n")).join("\n");
+      const blob = new Blob([text || "暂无记录。"], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `forestry-records-${todayString}.txt`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+
+    document.getElementById("clearRecords").addEventListener("click", () => {
+      if (!state.records.length) return;
+      const confirmed = window.confirm("确认清空当前浏览器中的实习记录？");
+      if (!confirmed) return;
+      state.records = [];
+      saveRecords();
+    });
+
+    function setBar(id, labelId, value, max, suffix) {
+      const percent = Math.max(0, Math.min(100, (value / max) * 100));
+      document.getElementById(id).style.width = `${percent}%`;
+      document.getElementById(labelId).textContent = `${value}${suffix}`;
+    }
+
+    function analyzeEcology() {
+      const temp = Number(document.getElementById("temp").value);
+      const humidity = Number(document.getElementById("humidity").value);
+      const light = Number(document.getElementById("light").value);
+      const soil = Number(document.getElementById("soil").value);
+      const notes = [];
+
+      setBar("tempBar", "tempLabel", temp, 45, "℃");
+      setBar("humidityBar", "humidityLabel", humidity, 100, "%");
+      setBar("lightBar", "lightLabel", light, 80000, "");
+      setBar("soilBar", "soilLabel", soil, 100, "%");
+
+      if (temp >= 18 && temp <= 28) notes.push("温度处于多数温带树种较适宜的观察区间。");
+      else if (temp < 18) notes.push("温度偏低，可关注萌芽、蒸腾和昆虫活动是否减弱。");
+      else notes.push("温度偏高，可关注叶片萎蔫、蒸腾增强和土壤失水情况。");
+      if (humidity >= 55 && humidity <= 75) notes.push("空气湿度适中，利于比较正常叶面状态。");
+      else if (humidity > 75) notes.push("湿度偏高，叶斑病、白粉病等病害观察价值增加。");
+      else notes.push("湿度偏低，可关注叶缘干枯和水分胁迫迹象。");
+      if (light > 30000) notes.push("光照较强，适合比较阳生树种的叶片结构和冠层受光。");
+      else if (light < 8000) notes.push("光照偏弱，可关注耐阴树种和下层植被表现。");
+      else notes.push("光照水平中等，适合开展常规样地记录。");
+      if (soil < 18) notes.push("土壤含水量偏低，建议记录坡向、覆盖物和植物萎蔫情况。");
+      else if (soil > 45) notes.push("土壤含水量偏高，建议观察根区通气和湿生植物指示特征。");
+      else notes.push("土壤含水量处于较稳定范围，可作为树种生境适应性分析依据。");
+
+      document.getElementById("ecologyResult").innerHTML = `
+        <h3>分析结果</h3>
+        <div class="result-grid">${notes.map((note) => `<div class="result-item"><span>${note}</span></div>`).join("")}</div>
+      `;
+    }
+
+    document.getElementById("analyzeEcology").addEventListener("click", analyzeEcology);
+    ["temp", "humidity", "light", "soil"].forEach((id) => document.getElementById(id).addEventListener("input", analyzeEcology));
+
+    function findKnowledgeMatches(question) {
+      const normalized = question.toLowerCase();
+      const ranked = qaBank
+        .map((item) => ({ item, score: item.keys.reduce((sum, key) => normalized.includes(key.toLowerCase()) ? sum + 1 : sum, 0) }))
+        .sort((a, b) => b.score - a.score);
+      return ranked.filter((entry) => entry.score > 0).slice(0, 3);
+    }
+
+    async function answerQuestion(question) {
+      const matches = findKnowledgeMatches(question);
+      const localAnswer = matches[0]?.item?.answer;
+
+      if (!appConfig.qaModelEnabled || appConfig.qaMode !== "knowledge_plus_model") {
+        const answer = localAnswer || "可先补充树种、部位、症状或环境因子等关键词，系统会优先匹配课程知识库。";
+        document.getElementById("qaResult").innerHTML = `<h3>回答</h3><div class="result-item"><span>${answer}</span></div>`;
+        return;
+      }
+
+      const context = matches.map((entry, index) => `${index + 1}. 关键词：${entry.item.keys.join("、")}\n回答：${entry.item.answer}`).join("\n\n");
+      document.getElementById("qaResult").innerHTML = `<h3>回答</h3><p class="empty-state">正在调用免费模型 API，请稍候。</p>`;
+
+      try {
+        const response = await fetch("/api/qa-model", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, context })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (response.status === 429) {
+            throw new Error(`今日模型问答次数已达 ${data.limit || appConfig.qaDailyLimit || 60} 次`);
+          }
+          throw new Error(data.error || `模型接口返回 ${response.status}`);
+        }
+        document.getElementById("qaResult").innerHTML = `
+          <h3>回答</h3>
+          <div class="result-item"><span>${escapeHtml(data.answer || "当前未返回有效回答。")}</span></div>
+        `;
+      } catch (error) {
+        const fallback = localAnswer || `模型问答当前不可用：${error.message}`;
+        document.getElementById("qaResult").innerHTML = `
+          <h3>回答</h3>
+          <div class="result-item"><span>${escapeHtml(fallback)}</span></div>
+        `;
+      }
+    }
+
+    document.getElementById("askQuestion").addEventListener("click", () => answerQuestion(document.getElementById("questionInput").value.trim()));
+    document.querySelectorAll(".qa-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("questionInput").value = chip.textContent;
+        answerQuestion(chip.textContent);
+      });
+    });
+
+    loadRemoteAppData().finally(() => {
+      renderRecords();
+      analyzeEcology();
+    });
+  </script>
+</body>
+</html>

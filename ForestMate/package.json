@@ -1,0 +1,10 @@
+{
+  "name": "forestry-practice-learning-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A lightweight single-page forestry practice learning platform.",
+  "scripts": {
+    "start": "node server.js",
+    "build": "echo Static HTML project, no build step required"
+  }
+}
